@@ -67,5 +67,14 @@ main.vfiche{display:flex;flex-direction:column;height:calc(100vh - 4.6rem - var(
 .vfiche>*{flex:none}
 .vfiche .nav,.vfiche .card{margin-bottom:.6rem}
 .vfiche .fiche{flex:1;min-height:7rem;max-height:none}
-/* Réglages de la fiche quotidienne : --nom = largeur de la colonne Nom ; --bas = marge réservée en bas (barre de navigation du téléphone) */
-:root{--nom:8rem;--bas:3.5rem}
+/* Réglages de la fiche quotidienne.
+   Colonnes g, Kcal, Prot, Fibres : largeurs fixes ; la colonne Nom prend tout le reste de la largeur de l'écran,
+   si bien que Fibres finit exactement au bord et que Gluc n'apparaît pas (il faut défiler pour la voir).
+   --bas = marge réservée en bas (barre de navigation du téléphone). */
+:root{--wg:3.4rem;--wk:3.6rem;--wp:3.1rem;--wf:3.6rem;--bas:3.5rem;
+  --cols:calc(var(--wg) + var(--wk) + var(--wp) + var(--wf));
+  --nom:clamp(4.5rem,calc(100vw - 2rem - 2px - var(--cols)),16rem)}
+.j th:nth-child(2),.j td:nth-child(2){width:var(--wg);min-width:var(--wg);max-width:var(--wg)}
+.j th:nth-child(3),.j td:nth-child(3){width:var(--wk);min-width:var(--wk);max-width:var(--wk)}
+.j th:nth-child(4),.j td:nth-child(4){width:var(--wp);min-width:var(--wp);max-width:var(--wp)}
+.j th:nth-child(5),.j td:nth-child(5){width:var(--wf);min-width:var(--wf);max-width:var(--wf)}
