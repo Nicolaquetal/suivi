@@ -57,13 +57,15 @@ label select{width:100%}
 .fiche tfoot th{position:sticky;bottom:0;background:var(--card);z-index:1;border-top:0;box-shadow:0 -2px 0 var(--fg)}
 .fiche thead th:first-child,.fiche tfoot th:first-child{z-index:2}
 .j{font-size:.85rem}
-.j th,.j td{padding:.4rem .45rem}
-.j th:first-child,.j td:first-child{max-width:6.2rem}
+.j th,.j td{padding:.4rem .3rem}
+.j th:first-child,.j td:first-child{width:var(--nom);min-width:var(--nom);max-width:var(--nom)}
 .res{max-height:30vh;max-height:30dvh;overflow-y:auto}
 #pg{flex:none;width:5.5rem}
 #nb{flex:none;width:7.5rem}
 #sel:not([hidden]){display:grid;gap:.5rem}
-main.vfiche{display:flex;flex-direction:column;height:calc(100vh - 4.6rem);height:calc(100dvh - 4.6rem);padding-bottom:.6rem}
+main.vfiche{display:flex;flex-direction:column;height:calc(100vh - 4.6rem - var(--bas));height:calc(100dvh - 4.6rem - var(--bas));padding-bottom:.6rem}
 .vfiche>*{flex:none}
 .vfiche .nav,.vfiche .card{margin-bottom:.6rem}
 .vfiche .fiche{flex:1;min-height:7rem;max-height:none}
+/* Réglages de la fiche quotidienne : --nom = largeur de la colonne Nom ; --bas = marge réservée en bas (barre de navigation du téléphone) */
+:root{--nom:8rem;--bas:3.5rem}

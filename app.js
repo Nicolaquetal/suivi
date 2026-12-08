@@ -61,8 +61,8 @@ async function jour(d = aujourdhui()) {
   <div class="card"><div class="row"><input id="q" type="search" placeholder="Rechercher un aliment…" autocomplete="off"><button id="mn" class="x">Ajouter menu</button></div>
   <select id="cat" aria-label="Catégorie"><option value="">Parcourir par catégorie…</option>${cats.map(c => `<option${c === derniereCat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
   <div id="res" class="res"></div>
-  <div id="sel" hidden><b id="sn"></b><div class="row"><input id="nb" type="number" step="any" hidden>
-  <input id="pg" type="number" inputmode="decimal" step="any" placeholder="g"><button id="ok">Ajouter</button></div></div></div>
+  <div id="sel" hidden><b id="sn"></b><div class="row"><input id="nb" type="text" inputmode="decimal" maxlength="5" autocomplete="off" hidden>
+  <input id="pg" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="g"><button id="ok">Ajouter</button></div></div></div>
   <div class="scroll fiche"><table class="j"><thead><tr><th>Nom</th><th>g</th>${ORDRE.map(k => `<th>${LIBELLES[k]}</th>`).join('')}<th></th></tr></thead>
   <tbody>${lignes.map(s => `<tr><td title="${esc(s.nom)}">${esc(s.nom)}</td><td>${fmt0(s.poids)}</td>${ORDRE.map(k => `<td>${fmt0(s[k])}</td>`).join('')}
   <td><button class="x" data-id="${s.id}" aria-label="Effacer">✕</button></td></tr>`).join('')}</tbody>
