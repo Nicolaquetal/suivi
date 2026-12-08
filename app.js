@@ -1,5 +1,5 @@
 import * as db from './db.js';
-import {NUTR, LIBELLES, ligne, total, fmt, parJour, parSemaine, lundi, semaineISO, menuValeurs, poidsParSemaine} from './calc.js';
+import {NUTR, LIBELLES, ligne, total, fmt, fmt0, parJour, parSemaine, lundi, semaineISO, menuValeurs, poidsParSemaine} from './calc.js';
 
 const main = document.querySelector('main'), dlg = document.querySelector('dialog');
 const $ = (s, r = main) => r.querySelector(s);
@@ -9,6 +9,7 @@ const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isN
 // Ordre d'affichage de la fiche quotidienne (le plus utile en premier sur smartphone).
 const ORDRE = ['kcal','prot','fibres','glucides','sucre','lipides','satures','sel','sodium','kcal_alcool'];
 // Affichage « 30 derniers jours » par défaut ; le bouton Tout élargit à tout l'historique.
+let derniereCat = '';   // catégorie parcourue dans la fiche quotidienne (conservée entre deux ajouts)
 const TOUT = {ind:false, jour:false, sem:false, mode:'moy', graf:365};
 const aujourdhui = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const decaler = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
@@ -52,26 +53,32 @@ async function exporter() {
 
 // ------------------------------------------------------------- fiche quotidienne
 async function jour(d = aujourdhui()) {
+  main.className = 'vfiche';   // mise en page pleine hauteur : le tableau occupe l'espace restant, total visible
   const [lignes, al] = await Promise.all([db.saisiesDuJour(d), db.all('aliments')]);
-  const t = total(lignes);
+  const t = total(lignes), cats = [...new Set(al.map(a => a.categorie).filter(Boolean))].sort();
   main.innerHTML = `<div class="nav"><button id="p" aria-label="Jour précédent">◀</button>
   <input type="date" id="d" value="${d}"><button id="n" aria-label="Jour suivant">▶</button></div>
-  <div class="card"><div class="row"><input id="q" type="search" placeholder="Rechercher un aliment…" autocomplete="off"><button id="mn" class="x">Ajouter menu</button></div><div id="res" class="res"></div>
-  <div id="sel" class="row" hidden><b id="sn"></b><input id="nb" type="number" step="any" hidden>
-  <input id="pg" type="number" inputmode="decimal" step="any" placeholder="grammes"><button id="ok">Ajouter</button></div></div>
-  <div class="scroll"><table class="j"><thead><tr><th>Nom</th><th>g</th>${ORDRE.map(k => `<th>${LIBELLES[k]}</th>`).join('')}<th></th></tr></thead>
-  <tbody>${lignes.map(s => `<tr><td title="${esc(s.nom)}">${esc(s.nom)}</td><td>${fmt(s.poids)}</td>${ORDRE.map(k => `<td>${fmt(s[k])}</td>`).join('')}
+  <div class="card"><div class="row"><input id="q" type="search" placeholder="Rechercher un aliment…" autocomplete="off"><button id="mn" class="x">Ajouter menu</button></div>
+  <select id="cat" aria-label="Catégorie"><option value="">Parcourir par catégorie…</option>${cats.map(c => `<option${c === derniereCat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+  <div id="res" class="res"></div>
+  <div id="sel" hidden><b id="sn"></b><div class="row"><input id="nb" type="number" step="any" hidden>
+  <input id="pg" type="number" inputmode="decimal" step="any" placeholder="g"><button id="ok">Ajouter</button></div></div></div>
+  <div class="scroll fiche"><table class="j"><thead><tr><th>Nom</th><th>g</th>${ORDRE.map(k => `<th>${LIBELLES[k]}</th>`).join('')}<th></th></tr></thead>
+  <tbody>${lignes.map(s => `<tr><td title="${esc(s.nom)}">${esc(s.nom)}</td><td>${fmt0(s.poids)}</td>${ORDRE.map(k => `<td>${fmt0(s[k])}</td>`).join('')}
   <td><button class="x" data-id="${s.id}" aria-label="Effacer">✕</button></td></tr>`).join('')}</tbody>
-  <tfoot><tr><th>Total</th><th></th>${ORDRE.map(k => `<th>${fmt(t[k])}</th>`).join('')}<th></th></tr></tfoot></table></div>`;
+  <tfoot><tr><th>Total</th><th></th>${ORDRE.map(k => `<th>${fmt0(t[k])}</th>`).join('')}<th></th></tr></tfoot></table></div>`;
   const go = x => location.hash = '#jour/' + x;
   $('#p').onclick = () => go(decaler(d, -1)); $('#n').onclick = () => go(decaler(d, 1));
   $('#d').onchange = e => e.target.value && go(e.target.value);
   let choix = null;
-  $('#q').oninput = e => {
-    const m = norm(e.target.value).split(' ').filter(Boolean);
-    $('#res').innerHTML = !m.length ? '' : al.filter(a => m.every(w => norm(a.nom).includes(w))).slice(0, 15)
-      .map(a => `<button data-id="${a.id}"><span>${esc(a.nom)}<small>${esc(a.categorie)}</small></span><span>${fmt(a.kcal)}</span></button>`).join('');
+  const chercher = () => {
+    const m = norm($('#q').value).split(' ').filter(Boolean), c = derniereCat = $('#cat').value;
+    $('#res').innerHTML = !m.length && !c ? '' : al.filter(a => (!c || a.categorie === c) && m.every(w => norm(a.nom).includes(w)))
+      .sort((a, b) => a.nom.localeCompare(b.nom)).slice(0, c ? 400 : 30)
+      .map(a => `<button data-id="${a.id}"><span>${esc(a.nom)}<small>${esc(a.categorie)}</small></span><span>${fmt0(a.kcal)}</span></button>`).join('');
   };
+  $('#q').oninput = $('#cat').onchange = chercher;
+  chercher();
   $('#res').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     choix = al.find(a => a.id == b.dataset.id);
@@ -198,7 +205,7 @@ async function resumeJour() {
     `<button id="se">Enregistrer les estimations</button></div>` : '') +
   `<div class="row"><small>${jours.length} jour(s)</small><button id="tt" class="x">${TOUT.jour ? '30 derniers jours' : 'Tout'}</button></div>
   <div class="scroll long"><table class="r"><thead><tr><th>Date</th>${COLS}</tr></thead><tbody>` +
-    jours.map(j => `<tr data-d="${j.date}"><td>${j.date}${j.estime ? ' <small>estimé</small>' : ''}</td>${ORDRE.map(k => `<td${cl(k)}>${fmt(j[k])}</td>`).join('')}</tr>`).join('') +
+    jours.map(j => `<tr data-d="${j.date}"><td>${j.date}${j.estime ? ' <small>estimé</small>' : ''}</td>${ORDRE.map(k => `<td${cl(k)}>${fmt0(j[k])}</td>`).join('')}</tr>`).join('') +
     `</tbody></table></div><p><small>Un clic sur un jour ouvre sa fiche. « estimé » : jour sans fiche (kcal seules).</small></p>`;
   $('#tt').onclick = () => { TOUT.jour = !TOUT.jour; resumeJour(); };
   $('tbody').onclick = e => { const tr = e.target.closest('tr'); if (tr) location.hash = '#jour/' + tr.dataset.d; };
@@ -220,7 +227,7 @@ async function resumeSemaine() {
   main.innerHTML = `<div class="row"><button id="md" class="x">${TOUT.mode === 'moy' ? 'Moyenne par jour' : 'Total de la semaine'} ⇄</button>
   <button id="tt" class="x">${TOUT.sem ? '12 dernières semaines' : 'Tout'}</button><small>${sem.length} semaine(s)</small></div>
   <div class="scroll long"><table class="r"><thead><tr><th>Semaine</th>${COLS}<th>Jours</th></tr></thead><tbody>` +
-    sem.map(w => `<tr><td>${semaineISO(w.lundi)} <small>${jm(w.lundi)} → ${jm(decaler(w.lundi, 6))}</small></td>${ORDRE.map(k => `<td${cl(k)}>${fmt(val(w, k))}</td>`).join('')}<td>${w.jours}</td></tr>`).join('') +
+    sem.map(w => `<tr><td>${semaineISO(w.lundi)} <small>${jm(w.lundi)} → ${jm(decaler(w.lundi, 6))}</small></td>${ORDRE.map(k => `<td${cl(k)}>${fmt0(val(w, k))}</td>`).join('')}<td>${w.jours}</td></tr>`).join('') +
     `</tbody></table></div><p><small>Semaines du lundi au dimanche. « Jours » = jours renseignés ; la moyenne porte sur ces jours.</small></p>`;
   $('#md').onclick = () => { TOUT.mode = TOUT.mode === 'moy' ? 'tot' : 'moy'; resumeSemaine(); };
   $('#tt').onclick = () => { TOUT.sem = !TOUT.sem; resumeSemaine(); };
@@ -326,6 +333,7 @@ const vues = {menu, jour, aliments, indicateurs, 'resume-jour':resumeJour, 'resu
 async function route() {
   const [n, arg] = (location.hash.slice(1) || 'menu').split('/');
   if (dlg.open) dlg.close();
+  main.className = '';
   document.querySelector('#retour').hidden = !vues[n] || n === 'menu';
   await (vues[n] || menu)(arg);
 }

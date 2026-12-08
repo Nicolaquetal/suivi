@@ -25,7 +25,7 @@ small{color:var(--mut);font-weight:400}
 .res button,.liste button{display:flex;justify-content:space-between;gap:.5rem;text-align:left;width:100%}
 .res small,.liste span small{display:block}
 .scroll{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:.9rem}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.9rem}
 th,td{padding:.45rem .6rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--bd)}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);max-width:13rem;overflow:hidden;text-overflow:ellipsis}
 thead th{color:var(--mut);font-weight:600}
@@ -51,3 +51,19 @@ polyline{fill:none;stroke-width:2;stroke-linejoin:round}
 .ci{min-height:1.4em}.lg{margin-right:.8rem}.lg::before{content:"";display:inline-block;width:1.2rem;border-top:3px solid;margin-right:.3rem;vertical-align:middle}
 span.s0{color:var(--ac)}span.s1{color:var(--alc)}
 label select{width:100%}
+/* fiche quotidienne : total toujours visible, colonnes resserrées, saisie des grammes à largeur fixe */
+.fiche{max-height:55vh;max-height:55dvh;overflow:auto}
+.fiche thead th{position:sticky;top:0;background:var(--card);z-index:1;box-shadow:0 1px 0 var(--bd)}
+.fiche tfoot th{position:sticky;bottom:0;background:var(--card);z-index:1;border-top:0;box-shadow:0 -2px 0 var(--fg)}
+.fiche thead th:first-child,.fiche tfoot th:first-child{z-index:2}
+.j{font-size:.85rem}
+.j th,.j td{padding:.4rem .45rem}
+.j th:first-child,.j td:first-child{max-width:6.2rem}
+.res{max-height:30vh;max-height:30dvh;overflow-y:auto}
+#pg{flex:none;width:5.5rem}
+#nb{flex:none;width:7.5rem}
+#sel:not([hidden]){display:grid;gap:.5rem}
+main.vfiche{display:flex;flex-direction:column;height:calc(100vh - 4.6rem);height:calc(100dvh - 4.6rem);padding-bottom:.6rem}
+.vfiche>*{flex:none}
+.vfiche .nav,.vfiche .card{margin-bottom:.6rem}
+.vfiche .fiche{flex:1;min-height:7rem;max-height:none}

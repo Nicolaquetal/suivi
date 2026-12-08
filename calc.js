@@ -14,6 +14,8 @@ export function ligne(a, poids) {
 }
 // Les valeurs inconnues comptent pour 0 dans les totaux. Kcal = hors alcool.
 export const total = l => Object.fromEntries(NUTR.map(k => [k, l.reduce((t, s) => t + (s[k] || 0), 0)]));
+// Entier le plus proche (fiche quotidienne et résumés).
+export const fmt0 = v => v == null ? '–' : String(Math.round(v));
 export const fmt = v => v == null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
 
 // Regroupe les saisies par jour ; les jours absents des saisies viennent de resumes_legacy
