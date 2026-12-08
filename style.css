@@ -1,0 +1,53 @@
+:root{--bg:#f2f5f4;--fg:#15211d;--mut:#5f6f69;--card:#fff;--ac:#0b5d6b;--on:#fff;--bd:#d5dedb;--alc:#9a5b00;--no:#b3412f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1715;--fg:#e4ece9;--mut:#93a39d;--card:#17221f;--ac:#5cc0cf;--on:#06222a;--bd:#2a3a36;--alc:#e6a845;--no:#ef8672}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:2}
+h1,h3{font-family:Georgia,'Iowan Old Style',serif;margin:0;font-weight:600}
+#retour{font-size:1.4rem;text-decoration:none;color:var(--ac);padding:0 .4rem}
+main{max-width:70rem;margin:0 auto;padding:1rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:.9rem;margin-bottom:1rem;display:grid;gap:.7rem}
+.row,.nav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.nav{justify-content:center;margin-bottom:1rem}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:.55rem .7rem;min-width:0}
+input:not([type=date]):not([type=checkbox]){flex:1}
+button{cursor:pointer;background:var(--ac);color:var(--on);border-color:var(--ac)}
+.nav button,.res button,.liste button,.x{background:var(--card);color:var(--fg);border-color:var(--bd)}
+button.danger{background:none;color:var(--no);border-color:var(--no)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+label{display:grid;gap:.2rem;color:var(--mut);font-size:.85rem}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem;margin-bottom:1rem}
+.grille a{display:grid;padding:1.1rem .9rem;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:8px;color:var(--fg);text-decoration:none;font-weight:600}
+.grille a.off{opacity:.5;border-left-color:var(--bd)}
+small{color:var(--mut);font-weight:400}
+.alerte{background:var(--card);border:1px solid var(--alc);color:var(--alc);padding:.6rem .8rem;border-radius:8px}
+.res,.liste{display:grid;gap:.3rem}
+.res button,.liste button{display:flex;justify-content:space-between;gap:.5rem;text-align:left;width:100%}
+.res small,.liste span small{display:block}
+.scroll{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.45rem .6rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--bd)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);max-width:13rem;overflow:hidden;text-overflow:ellipsis}
+thead th{color:var(--mut);font-weight:600}
+tfoot th{border-top:2px solid var(--fg);border-bottom:0;font-size:1rem}
+.j th:nth-last-child(2),.j td:nth-last-child(2){color:var(--alc)}
+.x{padding:.15rem .5rem}
+dialog{width:min(30rem,94vw);max-height:92vh;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);padding:1rem;overflow:auto}
+dialog::backdrop{background:#0008}
+dialog>*{margin-bottom:.6rem}
+.long{max-height:65vh;overflow:auto}
+.long thead th{position:sticky;top:0;background:var(--card);z-index:1}
+.long thead th:first-child{z-index:2}
+.long tbody tr{content-visibility:auto;contain-intrinsic-size:auto 2.3rem;cursor:pointer}
+tr.sel td{background:color-mix(in srgb,var(--ac) 18%,var(--card))}
+.r .alc{color:var(--alc)}
+.jr{min-width:6.5rem}
+.long tbody tr.nolink{cursor:default}
+.ch svg{width:100%;height:auto;touch-action:pan-y}
+.ch text{fill:var(--mut);font-size:15px}
+.gr{stroke:var(--bd)}.mk{stroke:var(--mut)}
+polyline{fill:none;stroke-width:2;stroke-linejoin:round}
+.s0{stroke:var(--ac)}.s1{stroke:var(--alc);stroke-dasharray:5 3}
+.ci{min-height:1.4em}.lg{margin-right:.8rem}.lg::before{content:"";display:inline-block;width:1.2rem;border-top:3px solid;margin-right:.3rem;vertical-align:middle}
+span.s0{color:var(--ac)}span.s1{color:var(--alc)}
+label select{width:100%}
