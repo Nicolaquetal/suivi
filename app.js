@@ -59,12 +59,13 @@ async function jour(d = aujourdhui()) {
   main.innerHTML = `<div class="nav"><button id="p" aria-label="Jour précédent">◀</button>
   <input type="date" id="d" value="${d}"><button id="n" aria-label="Jour suivant">▶</button></div>
   <div class="card"><div class="row"><input id="q" type="search" placeholder="Rechercher un aliment…" autocomplete="off"><button id="mn" class="x">Ajouter menu</button></div>
-  <select id="cat" aria-label="Catégorie"><option value="">Parcourir par catégorie…</option>${cats.map(c => `<option${c === derniereCat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+  <div class="row"><select id="cat" aria-label="Catégorie"><option value="">Parcourir par catégorie…</option>${cats.map(c => `<option${c === derniereCat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><button id="sp" class="x">Séparateur</button></div>
   <div id="res" class="res"></div>
   <div id="sel" hidden><b id="sn"></b><div class="row"><input id="nb" type="text" inputmode="decimal" maxlength="5" autocomplete="off" hidden>
   <input id="pg" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="g"><button id="ok">Ajouter</button></div></div></div>
   <div class="scroll fiche"><table class="j"><thead><tr><th>Nom</th><th>g</th>${ORDRE.map(k => `<th>${LIBELLES[k]}</th>`).join('')}<th></th></tr></thead>
-  <tbody>${lignes.map(s => `<tr><td title="${esc(s.nom)}">${esc(s.nom)}</td><td>${fmt0(s.poids)}</td>${ORDRE.map(k => `<td>${fmt0(s[k])}</td>`).join('')}
+  <tbody>${lignes.map(s => s.separateur ? `<tr class="sep ${s.separateur}"><td colspan="5">${esc(s.nom) || '&nbsp;'}</td><td colspan="7"></td><td><button class="x" data-id="${s.id}" aria-label="Effacer">✕</button></td></tr>`
+    : `<tr data-id="${s.id}"><td title="${esc(s.nom)}">${esc(s.nom)}</td><td${s.poids > 0 ? ' class="qte"' : ''}>${fmt0(s.poids)}</td>${ORDRE.map(k => `<td>${fmt0(s[k])}</td>`).join('')}
   <td><button class="x" data-id="${s.id}" aria-label="Effacer">✕</button></td></tr>`).join('')}</tbody>
   <tfoot><tr><th>Total</th><th></th>${ORDRE.map(k => `<th>${fmt0(t[k])}</th>`).join('')}<th></th></tr></tfoot></table></div>`;
   const go = x => location.hash = '#jour/' + x;
@@ -92,7 +93,22 @@ async function jour(d = aujourdhui()) {
     await db.put('saisies', {...ligne(choix, p), date:d}); jour(d);
   };
   $('tbody').onclick = async e => {
-    const b = e.target.closest('.x'); if (b) { await db.del('saisies', +b.dataset.id); jour(d); }
+    const b = e.target.closest('.x');
+    if (b) { await db.del('saisies', +b.dataset.id); return jour(d); }
+    const c = e.target.closest('td.qte');                     // un clic sur la quantité (g) permet de la modifier
+    if (c) editerQte(lignes.find(s => s.id == c.parentNode.dataset.id), d);
+  };
+  $('#sp').onclick = () => {                                  // ligne de séparation entre deux repas
+    dlg.innerHTML = `<h3>Séparateur</h3><label>Titre (facultatif, ex. Déjeuner)<input id="st" maxlength="30" autocomplete="off"></label>
+    <div class="row"><button id="s1">Ligne en tirets</button><button id="s2" class="x">Ligne vide</button><button id="an" class="x">Annuler</button></div>`;
+    dlg.showModal();
+    dlg.querySelector('#an').onclick = () => dlg.close();
+    const ajouter = style => async () => {
+      await db.put('saisies', {date:d, nom:dlg.querySelector('#st').value.trim(), separateur:style, unite_desc:null, unite_poids:null, poids:null,
+        ...Object.fromEntries(NUTR.map(k => [k, null]))});
+      dlg.close(); jour(d);
+    };
+    dlg.querySelector('#s1').onclick = ajouter('tirets'); dlg.querySelector('#s2').onclick = ajouter('vide');
   };
   // Un menu n'est qu'un raccourci de saisie : ses aliments sont ajoutés un par un à la fiche.
   $('#mn').onclick = async () => {
@@ -114,6 +130,26 @@ async function jour(d = aujourdhui()) {
       if (absents.length) alert('Aliments introuvables (supprimés) : ' + absents.join(', '));
       jour(d);
     };
+  };
+}
+
+// Modifier la quantité d'une ligne : les valeurs enregistrées sont remises à l'échelle (l'aliment d'origine n'est pas relu).
+function editerQte(s, d) {
+  if (!s) return;
+  dlg.innerHTML = `<h3>${esc(s.nom)}</h3><label>Quantité (g)<input id="eq" type="text" inputmode="decimal" maxlength="6" autocomplete="off" value="${s.poids}"></label>
+  ${s.unite_poids ? `<label>ou nombre d’unités (${esc(s.unite_desc || 'unité')})<input id="en" type="text" inputmode="decimal" maxlength="5" autocomplete="off"></label>` : ''}
+  <div class="row"><button id="ok2">Enregistrer</button><button id="an" class="x">Annuler</button></div>`;
+  dlg.showModal();
+  const eq = dlg.querySelector('#eq'), en = dlg.querySelector('#en'), ok = dlg.querySelector('#ok2');
+  eq.select();
+  if (en) en.oninput = () => eq.value = Math.round((num(en.value) || 0) * s.unite_poids * 10) / 10 || '';
+  eq.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+  dlg.querySelector('#an').onclick = () => dlg.close();
+  ok.onclick = async () => {
+    const p = num(eq.value); if (!(p > 0)) return;
+    const r = p / s.poids;
+    for (const k of NUTR) if (s[k] != null) s[k] = Math.round(s[k] * r * 100) / 100;
+    s.poids = p; await db.put('saisies', s); dlg.close(); jour(d);
   };
 }
 

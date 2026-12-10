@@ -74,7 +74,12 @@ main.vfiche{display:flex;flex-direction:column;height:calc(100vh - 4.6rem - var(
 :root{--wg:3.4rem;--wk:3.6rem;--wp:3.1rem;--wf:3.6rem;--bas:3.5rem;
   --cols:calc(var(--wg) + var(--wk) + var(--wp) + var(--wf));
   --nom:clamp(4.5rem,calc(100vw - 2rem - 2px - var(--cols)),16rem)}
-.j th:nth-child(2),.j td:nth-child(2){width:var(--wg);min-width:var(--wg);max-width:var(--wg)}
-.j th:nth-child(3),.j td:nth-child(3){width:var(--wk);min-width:var(--wk);max-width:var(--wk)}
-.j th:nth-child(4),.j td:nth-child(4){width:var(--wp);min-width:var(--wp);max-width:var(--wp)}
-.j th:nth-child(5),.j td:nth-child(5){width:var(--wf);min-width:var(--wf);max-width:var(--wf)}
+.j th:nth-child(2){width:var(--wg);min-width:var(--wg);max-width:var(--wg)}
+.j th:nth-child(3){width:var(--wk);min-width:var(--wk);max-width:var(--wk)}
+.j th:nth-child(4){width:var(--wp);min-width:var(--wp);max-width:var(--wp)}
+.j th:nth-child(5){width:var(--wf);min-width:var(--wf);max-width:var(--wf)}
+.row select{flex:1;min-width:0}
+.j td.qte{text-decoration:underline dotted var(--mut);text-underline-offset:3px;cursor:pointer}
+.j tr.sep td{background:color-mix(in srgb,var(--mut) 10%,var(--card))}
+.j tr.sep td:first-child{width:auto;min-width:0;max-width:none;overflow:visible;text-overflow:clip;font-weight:600;color:var(--mut)}
+.j tr.sep.tirets td{border-top:2px dashed var(--mut)}

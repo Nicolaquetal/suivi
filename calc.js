@@ -23,6 +23,7 @@ export const fmt = v => v == null ? '–' : (Math.round(v * 10) / 10).toString()
 export function parJour(saisies, legacy = []) {
   const m = new Map();
   for (const s of saisies) {
+    if (s.separateur) continue;                  // lignes de séparation de la fiche : sans valeurs
     let j = m.get(s.date);
     if (!j) m.set(s.date, j = {date:s.date, n:0, estime:false, ...Object.fromEntries(NUTR.map(k => [k, 0]))});
     j.n++;
