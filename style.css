@@ -82,4 +82,8 @@ main.vfiche{display:flex;flex-direction:column;height:calc(100vh - 4.6rem - var(
 .j td.qte{text-decoration:underline dotted var(--mut);text-underline-offset:3px;cursor:pointer}
 .j tr.sep td{background:color-mix(in srgb,var(--mut) 10%,var(--card))}
 .j tr.sep td:first-child{width:auto;min-width:0;max-width:none;overflow:visible;text-overflow:clip;font-weight:600;color:var(--mut)}
-.j tr.sep.tirets td{border-top:2px dashed var(--mut)}
+.j tr.sep.tirets td{background-image:repeating-linear-gradient(to right,var(--mut) 0 7px,transparent 7px 11px);background-size:100% 2px;background-position:left center;background-repeat:no-repeat}
+.j .sp{display:flex;align-items:center;gap:.5rem}
+.j .sp .x{margin-left:auto}
+.j .tt{background:color-mix(in srgb,var(--mut) 10%,var(--card));padding:0 .5rem;margin-left:.3rem}
+.j .tt:empty{display:none}

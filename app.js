@@ -64,7 +64,7 @@ async function jour(d = aujourdhui()) {
   <div id="sel" hidden><b id="sn"></b><div class="row"><input id="nb" type="text" inputmode="decimal" maxlength="5" autocomplete="off" hidden>
   <input id="pg" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="g"><button id="ok">Ajouter</button></div></div></div>
   <div class="scroll fiche"><table class="j"><thead><tr><th>Nom</th><th>g</th>${ORDRE.map(k => `<th>${LIBELLES[k]}</th>`).join('')}<th></th></tr></thead>
-  <tbody>${lignes.map(s => s.separateur ? `<tr class="sep ${s.separateur}"><td colspan="5">${esc(s.nom) || '&nbsp;'}</td><td colspan="7"></td><td><button class="x" data-id="${s.id}" aria-label="Effacer">✕</button></td></tr>`
+  <tbody>${lignes.map(s => s.separateur ? `<tr class="sep ${s.separateur}"><td colspan="5"><div class="sp"><span class="tt">${esc(s.nom)}</span><button class="x" data-id="${s.id}" aria-label="Effacer">✕</button></div></td><td colspan="8"></td></tr>`
     : `<tr data-id="${s.id}"><td title="${esc(s.nom)}">${esc(s.nom)}</td><td${s.poids > 0 ? ' class="qte"' : ''}>${fmt0(s.poids)}</td>${ORDRE.map(k => `<td>${fmt0(s[k])}</td>`).join('')}
   <td><button class="x" data-id="${s.id}" aria-label="Effacer">✕</button></td></tr>`).join('')}</tbody>
   <tfoot><tr><th>Total</th><th></th>${ORDRE.map(k => `<th>${fmt0(t[k])}</th>`).join('')}<th></th></tr></tfoot></table></div>`;
