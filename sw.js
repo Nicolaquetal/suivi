@@ -1,7 +1,7 @@
 // Service worker : l'app fonctionne hors ligne. Les fichiers sont servis depuis le cache
 // puis rafraîchis en arrière-plan (une mise à jour apparaît donc au 2e chargement).
 // Changer VERSION force le renouvellement complet du cache.
-const VERSION = 'suivi-v2';
+const VERSION = 'suivi-v7';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'db.js', 'calc.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
